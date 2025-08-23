@@ -1,0 +1,29 @@
+# Ignore dependencies (Docker will install them via Dockerfile)
+node_modules
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Ignore OS or editor files
+.DS_Store
+*.swp
+*.swo
+*.bak
+
+# Ignore environment files (handled in build env vars or secrets)
+.env
+.env.*
+
+# Build output folders
+dist
+build
+.vite
+
+# Ignore git
+.git
+.gitignore
+
+# Allow src and assets to be copied into Docker
+# Don't ignore anything from src/
+!src/**
+!public/**

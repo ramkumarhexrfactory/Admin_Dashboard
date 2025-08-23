@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo
+    container_name: office_mongo
+    ports:
+      - "9942:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: office_backend
+    ports:
+      - "9941:9941"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/office_dashboard
+      - JWT_SECRET=superSecretKey
+      - PORT=9941
+
+  frontend:
+    build: ./frontend
+    container_name: office_frontend
+    ports:
+      - "9940:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

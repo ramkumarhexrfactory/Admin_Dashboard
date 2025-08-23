@@ -1,0 +1,479 @@
+/* LoadingScreen.css */
+
+/* CSS Variables for Theme */
+:root {
+  --primary-violet: #8B5CF6;
+  --primary-indigo: #6366F1;
+  --primary-blue: #3B82F6;
+  --green-success: #10B981;
+}
+
+/* Light Theme Variables */
+.loading-screen.light {
+  --bg-primary: #F3F4F6;
+  --bg-secondary: #FFFFFF;
+  --text-primary: #1F2937;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --border-color: #E5E7EB;
+  --ring-background: rgba(0, 0, 0, 0.1);
+  --particle-color: #C4B5FD;
+  --grid-color: rgba(0, 0, 0, 0.05);
+  --card-bg: rgba(255, 255, 255, 0.1);
+  --backdrop-blur: rgba(255, 255, 255, 0.1);
+}
+
+/* Dark Theme Variables */
+.loading-screen.dark {
+  --bg-primary: #111827;
+  --bg-secondary: #1F2937;
+  --text-primary: #FFFFFF;
+  --text-secondary: #D1D5DB;
+  --text-muted: #9CA3AF;
+  --border-color: #374151;
+  --ring-background: rgba(255, 255, 255, 0.1);
+  --particle-color: #A78BFA;
+  --grid-color: rgba(255, 255, 255, 0.05);
+  --card-bg: rgba(255, 255, 255, 0.1);
+  --backdrop-blur: rgba(255, 255, 255, 0.1);
+}
+
+/* Main Container */
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease;
+}
+
+/* Animated Background Particles */
+.particles-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--particle-color);
+  animation: particlePulse 2s ease-in-out infinite;
+}
+
+/* Left Section */
+.left-section {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: white;
+}
+
+.gradient-background {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-violet), var(--primary-indigo), #7C3AED);
+  background-size: 200% 200%;
+  animation: gradientMove 4s ease infinite;
+}
+
+.geometric-shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shape {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.shape-square {
+  top: 5rem;
+  left: 5rem;
+  width: 8rem;
+  height: 8rem;
+  transform: rotate(45deg);
+  animation: spinSlow 20s linear infinite;
+}
+
+.shape-circle {
+  bottom: 5rem;
+  right: 5rem;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  animation: particlePulse 3s ease-in-out infinite;
+}
+
+.shape-diamond {
+  top: 33%;
+  right: 25%;
+  width: 4rem;
+  height: 4rem;
+  transform: rotate(12deg);
+  animation: bounceSlow 3s ease-in-out infinite;
+}
+
+.brand-content {
+  text-align: center;
+  z-index: 10;
+  position: relative;
+}
+
+.logo-container {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.logo-glow {
+  position: absolute;
+  inset: 0;
+  width: 6rem;
+  height: 6rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  filter: blur(1rem);
+}
+
+.logo-glow.pulse {
+  animation: particlePulse 2s ease-in-out infinite;
+}
+
+.logo-card {
+  position: relative;
+  width: 6rem;
+  height: 6rem;
+  margin: 0 auto;
+  background: var(--backdrop-blur);
+  backdrop-filter: blur(10px);
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.logo-inner {
+  width: 3rem;
+  height: 3rem;
+  background: white;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  color: var(--primary-violet);
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+.title-container {
+  margin-bottom: 2rem;
+}
+
+.main-title {
+  font-size: 3.75rem;
+  font-weight: bold;
+  color: white;
+  letter-spacing: 0.1em;
+  animation: fadeInUp 0.8s ease-out forwards;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  animation: fadeInUpDelay 0.8s ease-out 0.3s forwards;
+  opacity: 0;
+}
+
+.floating-dots {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+/* Right Section */
+.right-section {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: var(--bg-secondary);
+  transition: background-color 0.3s ease;
+}
+
+.grid-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: 
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.loader-content {
+  width: 100%;
+  max-width: 28rem;
+  z-index: 10;
+  position: relative;
+}
+
+/* Progress Ring */
+.progress-ring-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+}
+
+.progress-ring {
+  width: 10rem;
+  height: 10rem;
+  transform: rotate(-90deg);
+}
+
+.progress-stroke {
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.progress-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-text {
+  text-align: center;
+}
+
+.progress-percentage {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.progress-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Linear Progress Bar */
+.linear-progress-container {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.linear-progress-track {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: var(--border-color);
+}
+
+.linear-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-violet), var(--primary-indigo), var(--primary-blue));
+  border-radius: 2px;
+  transition: width 1s ease-out;
+  position: relative;
+}
+
+.shimmer-effect {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+/* Current Step */
+.current-step {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.step-text {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all 0.5s ease;
+}
+
+/* Step Indicators */
+.step-indicators {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.5s ease;
+  opacity: 0.4;
+  transform: translateX(1rem);
+}
+
+.step-item.completed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.step-item.active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.step-indicator {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.step-dot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.5s ease;
+  background-color: var(--bg-secondary);
+}
+
+.step-item.completed .step-dot {
+  background-color: var(--green-success);
+  border-color: var(--green-success);
+}
+
+.step-item.active .step-dot {
+  background-color: var(--primary-violet);
+  border-color: var(--primary-violet);
+  animation: particlePulse 2s ease-in-out infinite;
+}
+
+.check-icon {
+  width: 0.5rem;
+  height: 0.5rem;
+  color: white;
+}
+
+.step-ping {
+  position: absolute;
+  inset: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background-color: var(--primary-violet);
+  animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  opacity: 0.2;
+}
+
+.step-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Animations */
+@keyframes particlePulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes gradientMove {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(405deg); }
+}
+
+@keyframes bounceSlow {
+  0%, 100% { transform: translateY(0) rotate(12deg); }
+  50% { transform: translateY(-10px) rotate(12deg); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUpDelay {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .loading-screen {
+    flex-direction: column;
+  }
+  
+  .left-section,
+  .right-section {
+    width: 100%;
+    height: 50vh;
+  }
+  
+  .main-title {
+    font-size: 2.5rem;
+  }
+  
+  .subtitle {
+    font-size: 1.25rem;
+  }
+  
+  .progress-ring {
+    width: 8rem;
+    height: 8rem;
+  }
+  
+  .progress-percentage {
+    font-size: 2rem;
+  }
+}
