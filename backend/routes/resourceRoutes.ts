@@ -9,10 +9,13 @@ import {
 
 const router = express.Router();
 
-// /api/resources/:type
+// Create resource (Admin only)
 router.post('/:type', protect, isAdmin, upload.single('logo'), createResource);
+
+// Delete resource (Admin only)
 router.delete('/:type/:id', protect, isAdmin, deleteResource);
-router.get('/:type', protect, isAdmin, getAllResources);
-router.post('/:type', upload.single('logo'), createResource);
+
+// Get all resources (All authenticated users)
+router.get('/:type', protect, getAllResources);
 
 export default router;
