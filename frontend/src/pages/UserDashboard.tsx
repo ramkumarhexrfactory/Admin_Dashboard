@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { logoMap } from '../utils/logoMap';
+
 // Components
 import DashboardHeader from '../components/DashboardHeader';
 import ApplicationCard from '../components/cards/ApplicationCard';
@@ -10,9 +11,7 @@ import DevOpsToolCard from '../components/cards/DevOpsToolCard';
 import ExternalSiteCard from '../components/cards/ExternalSiteCard';
 import LoadingScreen from '../components/LoadingScreen1/LoadingScreen';
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
-// Define types
+// Types
 type AppStatus = 'Demo' | 'Live' | 'Shared' | 'Public' | 'IoT' | 'IIoT';
 
 interface Resource {
@@ -29,14 +28,14 @@ interface Resource {
   logoKey?: string;
 }
 
-// Type guard to ensure status is valid
 const isValidStatus = (status: string | undefined): status is AppStatus => {
   const validStatuses: AppStatus[] = ['Demo', 'Live', 'Shared', 'Public', 'IoT', 'IIoT'];
   return validStatuses.includes(status as AppStatus);
 };
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-export default function UserDashboard() {
+const UserDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { isDarkMode, toggleTheme } = useTheme();
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -52,12 +51,9 @@ export default function UserDashboard() {
   const username = localStorage.getItem('username') || 'Anonymous User';
 
   const handleLoadComplete = () => {
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 500);
+    setTimeout(() => setIsLoading(false), 500);
   };
 
-  // Fetch dynamic resources
   const fetchResources = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -101,7 +97,6 @@ export default function UserDashboard() {
     }
   };
 
-  // Fetch on mount
   useEffect(() => {
     fetchResources();
   }, []);
@@ -112,15 +107,11 @@ export default function UserDashboard() {
 
   return (
     <div
-      className={`min-h-screen ${
-        isDarkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-800'
-      } transition-colors duration-300`}
+      className={`min-h-screen ${isDarkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-800'} transition-colors duration-300`}
     >
       {/* Header */}
       <header
-        className={`py-4 px-6 md:px-12 flex justify-between items-center shadow-md ${
-          isDarkMode ? 'bg-gray-800' : 'bg-white'
-        }`}
+        className={`py-4 px-6 md:px-12 flex justify-between items-center shadow-md ${isDarkMode ? 'bg-gray-800' : 'bg-white'}`}
       >
         <button onClick={() => navigate('/')} className="focus:outline-none">
           <div className="flex items-center">
@@ -156,15 +147,10 @@ export default function UserDashboard() {
       <main className="container mx-auto py-12 px-6 md:px-12">
         <DashboardHeader />
 
-        {/* Application Section */}
+        {/* Applications Section */}
         <section className="mb-16 animate-fadeIn">
           <h3 className="text-2xl font-semibold mb-6 flex items-center">
-            <img
-              src={logoMap.externalDefault}
-              alt="App Icon"
-              className="w-16 h-16 mr-2"
-            />
-            {' '}
+            <img src={logoMap.externalDefault} alt="App Icon" className="w-16 h-16 mr-2" />
             Applications
           </h3>
           {applications.length === 0 ? (
@@ -175,7 +161,7 @@ export default function UserDashboard() {
                 const status: AppStatus = isValidStatus(app.status) ? app.status : 'Demo';
                 return (
                   <ApplicationCard
-                    key={app._id}
+                    key={`${app._id}-${isDarkMode}`} // ✅ Theme-sensitive key
                     name={app.name}
                     description={app.description}
                     status={status}
@@ -188,7 +174,6 @@ export default function UserDashboard() {
                   />
                 );
               })}
-
             </div>
           )}
         </section>
@@ -196,12 +181,7 @@ export default function UserDashboard() {
         {/* DevOps Tools Section */}
         <section className="mb-16 animate-fadeIn">
           <h3 className="text-2xl font-semibold mb-6 flex items-center">
-            <img
-              src={logoMap.default}
-              alt="DevOps Icon"
-              className="w-16 h-16 mr-2"
-            />
-            {' '}
+            <img src={logoMap.default} alt="DevOps Icon" className="w-16 h-16 mr-2" />
             DevOps Tools
           </h3>
           {devOpsTools.length === 0 ? (
@@ -210,7 +190,7 @@ export default function UserDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {devOpsTools.map((tool, index) => (
                 <DevOpsToolCard
-                  key={tool._id}
+                  key={`${tool._id}-${isDarkMode}`} // ✅ Theme-sensitive key
                   name={tool.name}
                   description={tool.description}
                   toolUrl={tool.toolUrl || '#'}
@@ -225,12 +205,7 @@ export default function UserDashboard() {
         {/* External Sites Section */}
         <section className="mb-16 animate-fadeIn">
           <h3 className="text-2xl font-semibold mb-6 flex items-center">
-            <img
-              src={logoMap.devopsDefault}
-              alt="External Icon"
-              className="w-12 h-12 mr-2"
-            />
-            {' '}
+            <img src={logoMap.devopsDefault} alt="External Icon" className="w-12 h-12 mr-2" />
             External Sites
           </h3>
           {externalSites.length === 0 ? (
@@ -239,7 +214,7 @@ export default function UserDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {externalSites.map((site, index) => (
                 <ExternalSiteCard
-                  key={site._id}
+                  key={`${site._id}-${isDarkMode}`} // ✅ Theme-sensitive key
                   name={site.name}
                   description={site.description}
                   siteUrl={site.siteUrl || '#'}
@@ -254,9 +229,7 @@ export default function UserDashboard() {
 
       {/* Footer */}
       <footer
-        className={`relative w-full py-12 ${
-          isDarkMode ? 'bg-gray-800 text-gray-300' : 'bg-white text-gray-600'
-        } border-t ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}
+        className={`relative w-full py-12 ${isDarkMode ? 'bg-gray-800 text-gray-300' : 'bg-white text-gray-600'} border-t ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}
       >
         {/* Feedback Button */}
         <div className="absolute top-4 right-4 z-10">
@@ -284,18 +257,13 @@ export default function UserDashboard() {
             <div className="manager-info mb-4">
               <h4 className="text-lg font-semibold">Managed by</h4>
               <p className="manager-name font-medium">Marikannan Sankarraj</p>
-              <a
-                href="mailto:marikannan@hexrfactory.com"
-                className="text-blue-500 hover:text-blue-600"
-              >
+              <a href="mailto:marikannan@hexrfactory.com" className="text-blue-500 hover:text-blue-600">
                 marikannan@hexrfactory.com
               </a>
             </div>
           </div>
           <div className="footer-info">
-            <p className="company-name font-medium">
-              AALAI IMMERSIVE TECH PRIVATE LIMITED
-            </p>
+            <p className="company-name font-medium">AALAI IMMERSIVE TECH PRIVATE LIMITED</p>
             <p className="copyright text-sm mt-2">&copy; 2025 • All rights reserved</p>
           </div>
         </div>
@@ -319,9 +287,7 @@ export default function UserDashboard() {
               rows={4}
               placeholder="We value your input..."
               className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                isDarkMode
-                  ? 'bg-gray-700 border-gray-600'
-                  : 'bg-gray-50 border-gray-300'
+                isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-300'
               }`}
             />
             <div className="flex justify-end gap-3 mt-4">
@@ -329,9 +295,7 @@ export default function UserDashboard() {
                 onClick={() => setFeedbackModal(false)}
                 disabled={submitting}
                 className={`px-4 py-2 rounded ${
-                  isDarkMode
-                    ? 'bg-gray-600 hover:bg-gray-500'
-                    : 'bg-gray-200 hover:bg-gray-300'
+                  isDarkMode ? 'bg-gray-600 hover:bg-gray-500' : 'bg-gray-200 hover:bg-gray-300'
                 }`}
               >
                 Cancel
@@ -349,4 +313,6 @@ export default function UserDashboard() {
       )}
     </div>
   );
-}
+};
+
+export default UserDashboard;

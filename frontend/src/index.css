@@ -117,3 +117,19 @@
 .minimal-scrollbar.autohide:hover::-webkit-scrollbar {
   visibility: visible;
 }
+
+
+/* Hide Scrollbar */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+/* Optional: Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
