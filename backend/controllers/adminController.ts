@@ -2,10 +2,10 @@ import { Request, Response } from 'express';
 import User from '../models/User';
 import bcrypt from 'bcryptjs';
 
-// Allowed roles (match the dropdown exactly)
+// Allowed roles (match the frontend exactly - all lowercase except proper nouns)
 const allowedRoles = [
   'admin',
-  'Developer',
+  'developer', // Fixed: changed from 'Developer' to 'developer'
   'Backend Developer',
   'UI/UX Designer',
   '3D Engineer',
@@ -25,7 +25,9 @@ export const createUser = async (req: Request, res: Response) => {
     }
 
     if (!allowedRoles.includes(role)) {
-      return res.status(400).json({ message: 'Invalid role selected' });
+      return res.status(400).json({ 
+        message: `Invalid role selected. Allowed roles: ${allowedRoles.join(', ')}` 
+      });
     }
 
     const existingUser = await User.findOne({ username });
