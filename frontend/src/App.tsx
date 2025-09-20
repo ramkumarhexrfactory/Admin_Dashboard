@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import LoginPage from './pages/LoginPage';
-import AdminDashboard from './pages/AdminDashboard';
-import UserDashboard from './pages/UserDashboard';
-import HomePage from './pages/HomePage';
-import ProtectedRoute from './components/ProtectedRoute';
-// import UnauthorizedPage from './pages/UnauthorizedPage/UnauthorizedPage'; 
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import AdminDashboard from "./pages/AdminDashboard";
+import UserDashboard from "./pages/UserDashboard";
+import HomePage from "./pages/HomePage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
   return (
@@ -28,11 +28,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        {/* Unauthorized route
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-        {/* Catch-all 404 (optional) */}
-        {/* <Route path="*" element={<UnauthorizedPage />} /> */} 
+        {/* ✅ Catch-all route for 404 */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );
