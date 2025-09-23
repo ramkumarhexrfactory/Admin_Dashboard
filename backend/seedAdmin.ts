@@ -12,8 +12,8 @@ const seed = async () => {
 
     const users = [
       { username: 'admin', password: 'admin123', role: 'admin' },
-      { username: 'devuser', password: 'dev123', role: 'Developer' },
-      { username: 'enguser', password: 'eng123', role: 'Backend Developer' }
+      { username: 'devuser', password: 'dev123', role: 'developer' },
+      { username: 'enguser', password: 'eng123', role: 'backend developer' }
     ];
 
     for (const { username, password, role } of users) {

@@ -1,7 +1,7 @@
 import React from "react";
 
-// Reusable props type for all SVG-based logos
-type LogoProps = React.SVGProps<SVGSVGElement>;
+// ✅ Make props immutable with Readonly<>
+type LogoProps = Readonly<React.SVGProps<SVGSVGElement>>;
 
 export function LogoIcon({ className, ...props }: LogoProps) {
   return (

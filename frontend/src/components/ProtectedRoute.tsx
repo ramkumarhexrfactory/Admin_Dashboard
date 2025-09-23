@@ -7,7 +7,7 @@ interface Props {
   role?: string;
 }
 
-export default function ProtectedRoute({ children, requiredRole }: Props): JSX.Element {
+export default function ProtectedRoute({ children, requiredRole }: Readonly<Props>): JSX.Element {
   const token = localStorage.getItem('token');
   const userRole = localStorage.getItem('role');
   const loginTime = Number(localStorage.getItem('loginTime'));

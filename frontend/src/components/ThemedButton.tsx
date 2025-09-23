@@ -1,4 +1,3 @@
-// src/components/ThemedButton.tsx
 import React from 'react';
 import { useTheme } from '../hooks/useTheme';
 
@@ -13,6 +12,7 @@ interface ThemedButtonProps {
 
 export const ThemedButton: React.FC<ThemedButtonProps> = ({
   onClick,
+  id,
   icon,
   children,
   variant = 'primary',
@@ -37,10 +37,11 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
 
   return (
     <button
+      id={id}
       onClick={onClick}
       className={`${baseClasses} ${variantClasses[variant]} ${widthClass}`}
     >
-      {icon && icon}
+      {icon}
       <span>{children}</span>
     </button>
   );

@@ -51,7 +51,11 @@ const TopLeftLogo = ({ isDarkMode }: { isDarkMode: boolean }) => (
 );
 
 const LogoSection = ({ isDarkMode }: { isDarkMode: boolean }) => (
-  <motion.div variants={itemVariant} className="flex flex-col items-center mb-12">
+  <motion.div 
+    variants={itemVariant} 
+    transition={{ duration: 0.8, ease: "easeOut" }}
+    className="flex flex-col items-center mb-12"
+  >
     <div className="mb-6 relative">
       <LogoIconLarge className="w-64 md:w-80 drop-shadow-2xl" />
       <div className={getLargeLogoGlowClasses(isDarkMode)}></div>
@@ -63,7 +67,11 @@ const LogoSection = ({ isDarkMode }: { isDarkMode: boolean }) => (
 );
 
 const LoginCard = ({ isDarkMode, navigate }: { isDarkMode: boolean; navigate: (path: string) => void }) => (
-  <motion.div variants={itemVariant} className={getLoginCardClasses(isDarkMode)}>
+  <motion.div 
+    variants={itemVariant}
+    transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
+    className={getLoginCardClasses(isDarkMode)}
+  >
     <div className={getCardOverlayClasses(isDarkMode)}></div>
     <div className="relative z-10 text-center">
       <h2 className={getCardTitleClasses(isDarkMode)}>Administrative Access</h2>
@@ -119,7 +127,11 @@ const CardFooter = ({ isDarkMode }: { isDarkMode: boolean }) => (
 );
 
 const Footer = ({ isDarkMode }: { isDarkMode: boolean }) => (
-  <motion.div variants={itemVariant} className="mt-12 text-center">
+  <motion.div 
+    variants={itemVariant}
+    transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
+    className="mt-12 text-center"
+  >
     <p className={getCopyrightClasses(isDarkMode)}>
       &copy; {new Date().getFullYear()} Internal Administration Portal. Strictly Confidential.
     </p>
@@ -140,18 +152,24 @@ const SkipButton = ({ onSkip }: { onSkip: () => void }) => (
   <motion.button
     initial={{ opacity: 0, x: 20 }}
     animate={{ opacity: 1, x: 0 }}
-    transition={{ delay: 2, duration: 0.5 }}
+    transition={{ delay: 1, duration: 0.5 }}
     onClick={onSkip}
-    className="absolute bottom-6 right-6 z-30 px-6 py-3 bg-white/20 backdrop-blur-md border border-white/30 text-white font-medium rounded-full hover:bg-white/30 transition-all duration-300 flex items-center space-x-2 group"
+    className="absolute bottom-6 right-6 z-30 px-8 py-4 bg-white/15 backdrop-blur-md border-2 border-white/40 text-white font-semibold text-lg rounded-full transition-all duration-300 flex items-center space-x-3 group hover:bg-white/25 hover:border-white/60 hover:shadow-2xl hover:shadow-white/20 focus:outline-none focus:ring-4 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-transparent hover:scale-105 active:scale-95"
   >
-    <span>Skip</span>
+    {/* Enhanced highlight glow effects */}
+    <div className="absolute inset-0 rounded-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-white/20 via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+    <div className="absolute -inset-1 rounded-full bg-white/5 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+    
+    <span className="relative z-10 tracking-wide">Skip</span>
     <svg 
-      className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300" 
+      className="relative z-10 w-5 h-5 transform group-hover:translate-x-2 transition-transform duration-300" 
       fill="none" 
       stroke="currentColor" 
       viewBox="0 0 24 24"
+      strokeWidth={2.5}
     >
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
     </svg>
   </motion.button>
 );
@@ -160,9 +178,9 @@ const IntroVideo = ({ handleVideoEnd }: { handleVideoEnd: () => void }) => (
   <AnimatePresence>
     <motion.div
       key="intro"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 1.2, ease: "easeInOut" }}
+      initial={{ opacity: 1, filter: "blur(0px)" }}
+      exit={{ opacity: 0.3, filter: "blur(8px)" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="w-full h-screen flex items-center justify-center bg-black overflow-hidden relative"
     >
       <video
@@ -278,14 +296,15 @@ const containerVariant = {
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1,
+      staggerChildren: 0.2,
+      delayChildren: 0.1,
     },
   },
 };
 
 const itemVariant = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
+  show: { opacity: 1, y: 0, scale: 1 },
 };
 
 // Main component
@@ -295,10 +314,10 @@ export default function HomePage() {
   const [showIntro, setShowIntro] = useState(true);
 
   const handleVideoEnd = () => {
-    // Add a small delay for smooth transition
+    // Quick 0.2 second delay for smooth blur transition
     setTimeout(() => {
       setShowIntro(false);
-    }, 300);
+    }, 200);
   };
 
   // Fallback: hide intro after 6 seconds
@@ -321,12 +340,15 @@ export default function HomePage() {
   } flex flex-col items-center justify-center px-4 sm:px-6 font-sans relative overflow-hidden transition-all duration-500`;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       <motion.div 
         key="homepage"
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        initial={{ opacity: 0, filter: "blur(8px)", scale: 1.02 }}
+        animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+        transition={{ 
+          duration: 0.2, 
+          ease: "easeOut"
+        }}
         className={mainClasses}
       >
         <ThemeToggleButton isDarkMode={isDarkMode} toggleTheme={toggleTheme} />

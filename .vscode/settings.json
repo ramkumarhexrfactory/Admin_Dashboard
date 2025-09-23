@@ -1,3 +1,12 @@
 {
-    "liveServer.settings.port": 5501
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+  "tailwindCSS.includeLanguages": {
+    "plaintext": "html",
+    "javascript": "javascript",
+    "typescript": "typescriptreact",
+    "css": "css"
+  },
+  "css.validate": false
 }

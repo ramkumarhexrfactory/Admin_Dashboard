@@ -449,31 +449,36 @@ export default function AdminDashboard() {
   );
 
   // User row component - extracted to reduce nesting
-  const renderUserRow = (user: User) => {
-    const isAdmin = user.username === 'admin';
-    const rowHoverClass = isDarkMode ? 'bg-slate-700/60' : 'bg-gray-50';
-    
-    return (
-      <tr
-        key={user._id}
-        className={`transition-colors duration-150 hover:${rowHoverClass}`}
-      >
-        <td className="p-3 py-1 rounded text-lg">{user.username}</td>
-        <td className="p-3 text-right">
-          {!isAdmin ? (
-            <button
-              onClick={() => handleDeleteUser(user._id)}
-              className={getButtonClasses(isDarkMode, 'red').replace('w-full py-3', 'px-3 py-1 text-xs')}
-            >
-              Delete
-            </button>
-          ) : (
-            <span className="text-xs italic text-gray-400 dark:text-gray-500">Protected</span>
-          )}
-        </td>
-      </tr>
-    );
-  };
+ const renderUserRow = (user: User) => {
+  const isAdmin = user.username === 'admin';
+  const rowHoverClass = isDarkMode ? 'bg-slate-700/60' : 'bg-gray-50';
+
+  return (
+    <tr
+      key={user._id}
+      className={`relative transition-colors duration-150 hover:${rowHoverClass}`}
+    >
+      <td className="p-3 py-1 rounded text-lg">{user.username}</td>
+
+      {/* Empty cell to keep table structure correct */}
+      <td className="relative p-3">
+        {!isAdmin ? (
+          <button
+            onClick={() => handleDeleteUser(user._id)}
+            className={`absolute top-1/2 right-3 -translate-y-1/2 px-3 py-1 text-xs rounded-lg font-medium flex items-center justify-center space-x-2 transition-all bg-red-600 hover:bg-red-700 text-white`}
+          >
+            Delete
+          </button>
+        ) : (
+          <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs italic text-gray-400 dark:text-gray-500">
+            Protected
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+};
+
 
   const renderUserTable = (users: User[]) => {
     const tableHeaderClass = isDarkMode ? 'bg-slate-700 text-gray-300' : 'bg-gray-100 text-gray-800';
@@ -1120,9 +1125,14 @@ export default function AdminDashboard() {
       {renderHeader()}
       {renderMobileNavigation()}
 
-      <div className="flex-1 overflow-hidden">
-        {isMobile ? renderMobileLayout() : isTablet ? renderTabletLayout() : renderDesktopLayout()}
-      </div>
+    <div className="flex-1 overflow-hidden">
+      {(() => {
+        if (isMobile) return renderMobileLayout();
+        if (isTablet) return renderTabletLayout();
+        return renderDesktopLayout();
+      })()}
+    </div>
+
 
       <style>{`
         .minimal-scrollbar {
