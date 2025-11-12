@@ -10,11 +10,12 @@ const seed = async () => {
     await mongoose.connect(process.env.MONGO_URI!);
     console.log('✅ MongoDB Connected');
 
-    const users = [
-      { username: 'admin', password: 'admin123', role: 'admin' },
-      { username: 'devuser', password: 'dev123', role: 'developer' },
-      { username: 'enguser', password: 'eng123', role: 'backend developer' }
-    ];
+  const users = [
+  { username: 'admin', password: 'admin123', role: 'admin' },
+  { username: 'devuser', password: 'dev123', role: 'developer' },
+  { username: 'enguser', password: 'eng123', role: 'developer' } // ✅ changed
+];
+
 
     for (const { username, password, role } of users) {
       const exists = await User.findOne({ username });

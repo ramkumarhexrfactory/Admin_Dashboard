@@ -5,6 +5,7 @@ import { useTheme } from '../hooks/useTheme';
 import { ThemedButton } from '../components/ThemedButton';
 import { TopLeftLogo } from '../components/TopLeftLogo';
 import { motion, AnimatePresence } from 'framer-motion';
+import { logger } from '../utils/logger';
 
 // Types and interfaces
 interface User {
@@ -136,6 +137,15 @@ export default function AdminDashboard() {
   const [mobileView, setMobileView] = useState<MobileView>('create');
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [isTablet, setIsTablet] = useState(window.innerWidth >= 768 && window.innerWidth < 1024);
+  // Inline edit state - Users
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editUserUsername, setEditUserUsername] = useState<string>('');
+  const [editUserPassword, setEditUserPassword] = useState<string>('');
+  // Inline edit state - Resources
+  const [editingResourceId, setEditingResourceId] = useState<string | null>(null);
+  const [editingResourceType, setEditingResourceType] = useState<ResourceType | null>(null);
+  const [editResourceForm, setEditResourceForm] = useState<Partial<Resource>>({});
+  const [editLogoFile, setEditLogoFile] = useState<File | null>(null);
 
   // Fetch data functions
   const fetchUsers = async () => {
@@ -146,7 +156,7 @@ export default function AdminDashboard() {
       });
       setUsers(res.data);
     } catch (err) {
-      console.error('Failed to fetch users:', err);
+      logger.error('Failed to fetch users', err);
     }
   };
 
@@ -216,6 +226,36 @@ export default function AdminDashboard() {
     }
   };
 
+  const beginEditUser = (user: User) => {
+    setEditingUserId(user._id);
+    setEditUserUsername(user.username);
+    setEditUserPassword('');
+  };
+
+  const cancelEditUser = () => {
+    setEditingUserId(null);
+    setEditUserUsername('');
+    setEditUserPassword('');
+  };
+
+  const handleSaveUser = async () => {
+    if (!editingUserId) return;
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(
+        `${backendUrl}/api/admin/user/${editingUserId}`,
+        { username: editUserUsername, password: editUserPassword || undefined },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      cancelEditUser();
+      await fetchUsers();
+    } catch (err) {
+      const error = err as { response?: { data?: { message?: string } } };
+      console.error('Error updating user:', err);
+      alert(error?.response?.data?.message || 'Failed to update user');
+    }
+  };
+
   const handleChangePassword = async () => {
     if (!oldPassword || !newPassword) {
       alert('Both fields required');
@@ -231,9 +271,10 @@ export default function AdminDashboard() {
       alert('Password changed successfully');
       setOldPassword('');
       setNewPassword('');
-    } catch (err: any) {
+    } catch (err) {
+      const error = err as { response?: { data?: { message?: string } } };
       console.error('Password change failed:', err);
-      alert(err.response?.data?.message || 'Failed to change password');
+      alert(error.response?.data?.message || 'Failed to change password');
     }
   };
 
@@ -458,17 +499,55 @@ export default function AdminDashboard() {
       key={user._id}
       className={`relative transition-colors duration-150 hover:${rowHoverClass}`}
     >
-      <td className="p-3 py-1 rounded text-lg">{user.username}</td>
+      <td className="p-3 py-1 rounded text-lg">
+        {editingUserId === user._id ? (
+          <div className="flex flex-col gap-2">
+            <input
+              type="text"
+              value={editUserUsername}
+              onChange={(e) => setEditUserUsername(e.target.value)}
+              className={getInputClasses(isDarkMode).replace('w-full px-4 py-3', 'px-3 py-2')}
+            />
+            <input
+              type="password"
+              placeholder="New password (optional)"
+              value={editUserPassword}
+              onChange={(e) => setEditUserPassword(e.target.value)}
+              className={getInputClasses(isDarkMode).replace('w-full px-4 py-3', 'px-3 py-2')}
+            />
+          </div>
+        ) : (
+          user.username
+        )}
+      </td>
 
       {/* Empty cell to keep table structure correct */}
       <td className="relative p-3">
         {!isAdmin ? (
-          <button
-            onClick={() => handleDeleteUser(user._id)}
-            className={`absolute top-1/2 right-3 -translate-y-1/2 px-3 py-1 text-xs rounded-lg font-medium flex items-center justify-center space-x-2 transition-all bg-red-600 hover:bg-red-700 text-white`}
-          >
-            Delete
-          </button>
+          editingUserId === user._id ? (
+            <div className="absolute top-1/2 right-3 -translate-y-1/2 flex gap-2">
+              <button
+                onClick={handleSaveUser}
+                className={`px-3 py-1 text-xs rounded-lg font-medium ${isDarkMode ? 'bg-purple-600 hover:bg-purple-700' : 'bg-purple-500 hover:bg-purple-600'} text-white`}
+              >Save</button>
+              <button
+                onClick={cancelEditUser}
+                className={`px-3 py-1 text-xs rounded-lg font-medium ${isDarkMode ? 'bg-slate-600 hover:bg-slate-700' : 'bg-gray-300 hover:bg-gray-400'} text-white`}
+              >Cancel</button>
+            </div>
+          ) : (
+            <div className="absolute top-1/2 right-3 -translate-y-1/2 flex items-center gap-2">
+              <button
+                onClick={() => beginEditUser(user)}
+                className={isDarkMode ? 'text-purple-300 hover:text-purple-200' : 'text-purple-600 hover:text-purple-700'}
+                title="Edit"
+              >✏️</button>
+              <button
+                onClick={() => handleDeleteUser(user._id)}
+                className={`px-3 py-1 text-xs rounded-lg font-medium bg-red-600 hover:bg-red-700 text-white`}
+              >Delete</button>
+            </div>
+          )
         ) : (
           <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs italic text-gray-400 dark:text-gray-500">
             Protected
@@ -695,22 +774,198 @@ export default function AdminDashboard() {
     </div>
   );
 
+  // Helpers to infer resource type for a given app card
+  const getResourceTypeFor = (app: Resource): ResourceType => {
+    if (applications.find(a => a._id === app._id)) return 'application';
+    if (devOpsTools.find(t => t._id === app._id)) return 'tool';
+    return 'external';
+  };
+
   // Application item component - extracted to reduce nesting
   const renderApplicationItem = (app: Resource) => {
     const itemClasses = isDarkMode ? 'bg-slate-700/70' : 'bg-gray-100/80';
-    
+    const isEditing = editingResourceId === app._id;
+    const type = getResourceTypeFor(app);
+
+    const beginEditResource = (r: Resource) => {
+      setEditingResourceId(r._id);
+      setEditingResourceType(type);
+      setEditResourceForm({
+        name: r.name,
+        description: r.description,
+        status: r.status,
+        frontendUrl: r.frontendUrl,
+        backendUrl: r.backendUrl,
+        socketUrl: r.socketUrl,
+        databaseUrl: r.databaseUrl,
+        toolUrl: r.toolUrl,
+        siteUrl: r.siteUrl,
+      });
+      setEditLogoFile(null);
+    };
+
+    const cancelEditResource = () => {
+      setEditingResourceId(null);
+      setEditingResourceType(null);
+      setEditResourceForm({});
+      setEditLogoFile(null);
+    };
+
+    const saveEditResource = async () => {
+      if (!editingResourceId || !editingResourceType) return;
+      try {
+        const token = localStorage.getItem('token');
+        const formData = new FormData();
+        
+        // Append all form fields
+        Object.keys(editResourceForm).forEach((key) => {
+          const value = editResourceForm[key as keyof Resource];
+          if (value !== undefined && value !== null && value !== '') {
+            formData.append(key, value.toString());
+          }
+        });
+        
+        // Append logo file if selected
+        if (editLogoFile) {
+          formData.append('logo', editLogoFile);
+        }
+        
+        await axios.put(
+          `${backendUrl}/api/resources/${editingResourceType}/${editingResourceId}`,
+          formData,
+          { 
+            headers: { 
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'multipart/form-data',
+            } 
+          }
+        );
+        cancelEditResource();
+        await fetchAllApplications();
+      } catch (err) {
+        console.error('Failed to update resource:', err);
+        alert('Failed to update');
+      }
+    };
+
     return (
-      <div key={app._id} className={`p-3 rounded-md ${itemClasses} flex justify-between items-center`}>
-        <div>
-          <p className="font-medium text-xm">{app.name}</p>
-          <p className="text-xs text-gray-400">{app.description}</p>
-        </div>
-        <button
-          onClick={() => handleDeleteResourceByType(app)}
-          className="text-red-500 hover:text-red-700"
-        >
-          🗑️
-        </button>
+      <div key={app._id} className={`p-3 rounded-md ${itemClasses}`}>
+        {!isEditing ? (
+          <div className="flex justify-between items-center">
+            <div>
+              <p className="font-medium text-xm">{app.name}</p>
+              <p className="text-xs text-gray-400">{app.description}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => beginEditResource(app)}
+                className={isDarkMode ? 'text-purple-300 hover:text-purple-200' : 'text-purple-600 hover:text-purple-700'}
+                title="Edit"
+              >
+                ✏️
+              </button>
+              <button
+                onClick={() => handleDeleteResourceByType(app)}
+                className="text-red-500 hover:text-red-700"
+                title="Delete"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <input
+                placeholder="Name"
+                value={editResourceForm.name || ''}
+                onChange={(e) => setEditResourceForm({ ...editResourceForm, name: e.target.value })}
+                className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+              />
+              <input
+                placeholder="Description"
+                value={editResourceForm.description || ''}
+                onChange={(e) => setEditResourceForm({ ...editResourceForm, description: e.target.value })}
+                className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+              />
+              {type === 'application' && (
+                <>
+                  <select
+                    value={editResourceForm.status || ''}
+                    onChange={(e) => setEditResourceForm({ ...editResourceForm, status: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                  >
+                    <option value="">Select Status</option>
+                    {statusOptions.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  <input
+                    placeholder="Frontend URL"
+                    value={editResourceForm.frontendUrl || ''}
+                    onChange={(e) => setEditResourceForm({ ...editResourceForm, frontendUrl: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                  />
+                  <input
+                    placeholder="Backend URL"
+                    value={editResourceForm.backendUrl || ''}
+                    onChange={(e) => setEditResourceForm({ ...editResourceForm, backendUrl: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                  />
+                  <input
+                    placeholder="Socket URL"
+                    value={editResourceForm.socketUrl || ''}
+                    onChange={(e) => setEditResourceForm({ ...editResourceForm, socketUrl: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                  />
+                  <input
+                    placeholder="Database URL"
+                    value={editResourceForm.databaseUrl || ''}
+                    onChange={(e) => setEditResourceForm({ ...editResourceForm, databaseUrl: e.target.value })}
+                    className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                  />
+                </>
+              )}
+              {type === 'tool' && (
+                <input
+                  placeholder="Tool URL"
+                  value={editResourceForm.toolUrl || ''}
+                  onChange={(e) => setEditResourceForm({ ...editResourceForm, toolUrl: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                />
+              )}
+              {type === 'external' && (
+                <input
+                  placeholder="Site URL"
+                  value={editResourceForm.siteUrl || ''}
+                  onChange={(e) => setEditResourceForm({ ...editResourceForm, siteUrl: e.target.value })}
+                  className={`w-full px-3 py-2 rounded-lg border ${getResourceInputClasses()}`}
+                />
+              )}
+            </div>
+            <label className={`block w-full px-3 py-2 border rounded-lg cursor-pointer text-center text-sm ${
+              isDarkMode ? 'bg-slate-700 border-slate-600' : 'bg-gray-50 border-gray-300'
+            }`}>
+              {editLogoFile ? editLogoFile.name : 'Choose New Logo (optional)'}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => setEditLogoFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={saveEditResource}
+                className={getButtonClasses(isDarkMode, 'purple').replace('w-full', 'px-3 py-1').replace('space-x-2', '')}
+              >Save</button>
+              <button
+                onClick={cancelEditResource}
+                className={getButtonClasses(isDarkMode, 'red').replace('w-full', 'px-3 py-1').replace('space-x-2', '')}
+              >Cancel</button>
+            </div>
+          </div>
+        )}
       </div>
     );
   };

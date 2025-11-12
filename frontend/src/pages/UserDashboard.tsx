@@ -1,4 +1,18 @@
+import React, { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../hooks/useTheme';
+import { logoMap } from '../utils/logoMap';
+
+// Components
+import DashboardHeader from '../components/DashboardHeader';
+import ApplicationCard from '../components/cards/ApplicationCard';
+import DevOpsToolCard from '../components/cards/DevOpsToolCard';
+import ExternalSiteCard from '../components/cards/ExternalSiteCard';
+import LoadingScreen from '../components/LoadingScreen1/LoadingScreen';
+
 // Modal Header Component
+
 const ModalHeader: React.FC<{
   isDarkMode: boolean;
   user: User | null;
@@ -257,18 +271,7 @@ const FeedbackModal: React.FC<{
       </div>
     </div>
   );
-};import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { useTheme } from '../hooks/useTheme';
-import { logoMap } from '../utils/logoMap';
-
-// Components
-import DashboardHeader from '../components/DashboardHeader';
-import ApplicationCard from '../components/cards/ApplicationCard';
-import DevOpsToolCard from '../components/cards/DevOpsToolCard';
-import ExternalSiteCard from '../components/cards/ExternalSiteCard';
-import LoadingScreen from '../components/LoadingScreen1/LoadingScreen';
+};
 
 // Types
 type AppStatus = 'Demo' | 'Live' | 'Shared' | 'Public' | 'IoT' | 'IIoT';

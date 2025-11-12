@@ -353,8 +353,9 @@ const useLoginHandler = () => {
         navigate(res.data.role === 'admin' ? '/admin' : '/dashboard');
       }, 500);
       return true;
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid credentials. Please try again.');
+    } catch (err) {
+      const error = err as { response?: { data?: { message?: string } } };
+      setError(error.response?.data?.message || 'Invalid credentials. Please try again.');
       return false;
     } finally {
       setLoading(false);

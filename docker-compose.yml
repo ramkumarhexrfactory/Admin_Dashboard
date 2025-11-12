@@ -17,7 +17,7 @@ services:
     depends_on:
       - mongo
     environment:
-      - MONGO_URI=mongodb://mongo:27017/office_dashboard
+      - MONGO_URI=mongodb://mongo:27017/office_dashboard_1
       - JWT_SECRET=superSecretKey
       - PORT=9941
 

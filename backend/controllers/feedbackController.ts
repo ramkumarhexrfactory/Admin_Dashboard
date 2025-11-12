@@ -1,10 +1,13 @@
-import { Request, Response } from 'express';
+// backend/controllers/feedbackController.ts
+import { Response } from 'express';
+import { AuthRequest } from '../types/express';
 import Feedback from '../models/Feedback';
+import { feedbackOperations } from '../metrics'; // 👈 NEW
 
-export const submitFeedback = async (req: Request, res: Response) => {
+export const submitFeedback = async (req: AuthRequest, res: Response) => {
   try {
     const { message } = req.body;
-    const user = (req as any).user;
+    const user = req.user;
 
     if (!user) return res.status(401).json({ message: 'Unauthorized' });
     if (!message || message.trim() === '') {
@@ -18,15 +21,16 @@ export const submitFeedback = async (req: Request, res: Response) => {
     });
 
     await feedback.save();
+    feedbackOperations.inc({ operation: 'submit' }); // 🔔
     res.status(201).json({ message: 'Feedback submitted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Error submitting feedback', error: err });
   }
 };
 
-export const getAllFeedback = async (req: Request, res: Response) => {
+export const getAllFeedback = async (req: AuthRequest, res: Response) => {
   try {
-    if ((req as any).user?.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    if (req.user?.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
 
     const feedbacks = await Feedback.find().sort({ createdAt: -1 });
     res.json(feedbacks);
@@ -35,9 +39,9 @@ export const getAllFeedback = async (req: Request, res: Response) => {
   }
 };
 
-export const deleteFeedback = async (req: Request, res: Response) => {
+export const deleteFeedback = async (req: AuthRequest, res: Response) => {
   try {
-    if ((req as any).user?.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    if (req.user?.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
 
     const { id } = req.params;
     const feedback = await Feedback.findByIdAndDelete(id);
@@ -46,6 +50,7 @@ export const deleteFeedback = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Feedback not found' });
     }
 
+    feedbackOperations.inc({ operation: 'delete' }); // 🔔
     res.json({ message: 'Feedback deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Error deleting feedback', error: err });

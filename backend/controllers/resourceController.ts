@@ -1,10 +1,8 @@
 // backend/controllers/resourceController.ts
 import { Request, Response } from 'express';
 import { Application, DevOpsTool, ExternalSite } from '../models/Resource';
+import { resourceOperations } from '../metrics'; // 👈 NEW
 
-/**
- * Create Resource (Admin only)
- */
 export const createResource = async (req: Request, res: Response) => {
   const { type } = req.params;
   const data = req.body;
@@ -27,6 +25,7 @@ export const createResource = async (req: Request, res: Response) => {
         return res.status(400).json({ message: 'Invalid resource type' });
     }
 
+    resourceOperations.inc({ operation: 'create', type }); // 🔔
     res.status(201).json(result);
   } catch (err) {
     console.error('❌ Error creating resource:', err);
@@ -34,9 +33,6 @@ export const createResource = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Delete Resource (Admin only)
- */
 export const deleteResource = async (req: Request, res: Response) => {
   const { type, id } = req.params;
 
@@ -57,6 +53,8 @@ export const deleteResource = async (req: Request, res: Response) => {
     }
 
     if (!result) return res.status(404).json({ message: 'Not found' });
+
+    resourceOperations.inc({ operation: 'delete', type }); // 🔔
     res.json({ message: 'Deleted successfully' });
   } catch (err) {
     console.error('❌ Error deleting resource:', err);
@@ -64,9 +62,6 @@ export const deleteResource = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Get All Resources (Visible to all authenticated users)
- */
 export const getAllResources = async (req: Request, res: Response) => {
   const { type } = req.params;
 
@@ -90,5 +85,39 @@ export const getAllResources = async (req: Request, res: Response) => {
   } catch (err) {
     console.error('❌ Error fetching resources:', err);
     res.status(500).json({ message: 'Server error fetching resources' });
+  }
+};
+
+export const updateResource = async (req: Request, res: Response) => {
+  const { type, id } = req.params;
+  const data = req.body;
+  const logoKey = req.file?.filename;
+
+  try {
+    const update: Record<string, unknown> = { ...data };
+    if (logoKey) update.logoKey = logoKey;
+
+    let result;
+    switch (type) {
+      case 'application':
+        result = await Application.findByIdAndUpdate(id, update, { new: true });
+        break;
+      case 'tool':
+        result = await DevOpsTool.findByIdAndUpdate(id, update, { new: true });
+        break;
+      case 'external':
+        result = await ExternalSite.findByIdAndUpdate(id, update, { new: true });
+        break;
+      default:
+        return res.status(400).json({ message: 'Invalid resource type' });
+    }
+
+    if (!result) return res.status(404).json({ message: 'Not found' });
+
+    resourceOperations.inc({ operation: 'update', type });
+    return res.json(result);
+  } catch (err) {
+    console.error('❌ Error updating resource:', err);
+    return res.status(500).json({ message: 'Server error updating resource' });
   }
 };

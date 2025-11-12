@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_BACKEND_URL: string;
+  readonly VITE_LOKI_URL?: string;
 }
 
 interface ImportMeta {
